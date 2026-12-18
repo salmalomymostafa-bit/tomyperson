@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 New Year Countdown</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(circle at center, #141414 0%, #050505 70%, #000000 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #f5ebe0;
+      overflow: hidden;
+      position: relative;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    canvas#particles, canvas#confetti {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    canvas#particles { z-index: 0; }
+    canvas#confetti { z-index: 2; }
+
+    .screen {
+      display: none;
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+      padding: 25px;
+      position: relative;
+      z-index: 3;
+      animation: fadeIn 1s ease;
+    }
+
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- المرحلة 1: العداد --- */
+    .year {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 5.5rem;
+      font-weight: 400;
+      letter-spacing: 8px;
+      line-height: 0.9;
+      color: #fff;
+    }
+
+    .subtitle {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 300;
+      letter-spacing: 7px;
+      margin-top: 12px;
+      color: #cfd8e3;
+      text-transform: uppercase;
+    }
+
+    .script-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 4.5rem;
+      font-weight: 400;
+      color: #fff;
+      margin-top: -8px;
+      margin-bottom: 45px;
+      text-shadow: 0 2px 15px rgba(255, 255, 255, 0.15);
+    }
+
+    .timer {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 45px;
+      direction: ltr;
+    }
+
+    .time-unit { min-width: 62px; }
+
+    .time-unit span {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 400;
+      line-height: 1;
+      color: #fff;
+      letter-spacing: 2px;
+    }
+
+    .time-unit small {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: #9ca3af;
+      margin-top: 10px;
+      text-transform: uppercase;
+    }
+
+    .colon {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 4px;
+    }
+
+    .footer-note {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 400;
+      color: #d1d5db;
+      letter-spacing: 0.5px;
+    }
+
+    /* --- المرحلة 2: أنيميشن Happy New Year --- */
+    .reveal-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    .reveal-line {
+      font-family: 'Great Vibes', cursive;
+      font-size: 5rem;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      width: 0;
+      text-shadow: 0 2px 20px rgba(255, 235, 210, 0.35);
+      padding-right: 12px;
+    }
+
+    #celebrate-screen.active .line-1 { animation: writeText 1.6s ease-out forwards; }
+    #celebrate-screen.active .line-2 { animation: writeText 1.6s ease-out 0.9s forwards; }
+    #celebrate-screen.active .line-3 { animation: writeText 1.6s ease-out 1.8s forwards; }
+
+    @keyframes writeText {
+      from { width: 0; opacity: 0.3; }
+      to { width: 100%; opacity: 1; }
+    }
+
+    /* --- المرحلة 3: الظرف النبيتي بختم شمعي بقلب --- */
+    .for-you-top {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3.6rem;
+      color: #fff;
+      margin-bottom: 28px;
+      text-shadow: 0 2px 15px rgba(255, 255, 255, 0.2);
+    }
+
+    .envelope-wrapper {
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.3s ease;
+      perspective: 900px;
+    }
+
+    .envelope-wrapper:hover { transform: scale(1.03); }
+
+    .envelope {
+      position: relative;
+      width: 300px;
+      height: 195px;
+      background: linear-gradient(145deg, #5e0b15 0%, #2c0409 100%);
+      border-radius: 4px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      overflow: visible;
+    }
+
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      border-left: 150px solid rgba(105, 16, 28, 0.55);
+      border-right: 150px solid rgba(105, 16, 28, 0.55);
+      border-top: 98px solid transparent;
+      border-bottom: 97px solid rgba(58, 7, 14, 0.95);
+      pointer-events: none;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 112px solid #75121f;
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 3;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.65));
+    }
+
+    .envelope-wrapper.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 92px;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e63946 0%, #9b111e 55%, #4a040c 100%);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.8), inset 0 2px 6px rgba(255, 190, 190, 0.45);
+      border: 2px solid rgba(200, 30, 45, 0.6);
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #ffe5e5;
+      font-size: 1.5rem;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .envelope-wrapper.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.7);
+    }
+
+    .open-label {
+      margin-top: 28px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 300;
+      letter-spacing: 6px;
+      color: #d1d5db;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    /* --- المرحلة 4: المسدج --- */
+    #content-screen, #memories-screen {
+      overflow-y: auto;
+      max-height: 92vh;
+      padding: 40px 20px 45px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .letter-card {
+      position: relative;
+      background: rgba(255, 252, 248, 0.98);
+      color: #1a2233;
+      padding: 40px 25px 30px;
+      border-radius: 20px;
+      box-shadow: 0 15px 45px rgba(0, 0, 0, 0.75);
+    }
+
+    .red-bow {
+      position: absolute;
+      top: -26px;
+      right: -12px;
+      width: 78px;
+      height: 78px;
+      transform: rotate(16deg);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .letter-card h2 {
+      font-family: 'Great Vibes', cursive;
+      color: #9b111e;
+      margin-bottom: 15px;
+      font-size: 2.8rem;
+    }
+
+    .message {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+      line-height: 1.9;
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+      white-space: pre-line;
+      color: #243046;
+    }
+
+    /* --- قسم Our Songs --- */
+    .songs-section {
+      margin-top: 28px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(22, 34, 56, 0.12);
+      text-align: right;
+    }
+
+    .songs-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.5rem;
+      color: #9b111e;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .songs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .song-card {
+      background: #141414;
+      color: #f5ebe0;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(155, 17, 30, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      direction: rtl;
+    }
+
+    .song-name {
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .song-artist {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.8rem;
+      color: #d1d5db;
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    .song-card audio {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    /* --- زرار الانتقال بين الصفحات --- */
+    .nav-btn {
+      margin-top: 26px;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #9b111e 0%, #7a0d17 100%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(155, 17, 30, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(155, 17, 30, 0.45);
+    }
+
+    /* --- المرحلة 5: صفحة Our Memories (أسود وأحمر قرمزي + إنجليزي) --- */
+    .memories-container {
+      background: #0a0a0a;
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      border-radius: 22px;
+      padding: 32px 22px;
+      box-shadow: 0 0 35px rgba(220, 38, 38, 0.18), 0 15px 45px rgba(0, 0, 0, 0.85);
+      text-align: center;
+      max-width: 440px;
+      margin: 0 auto;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .memories-title {
+      font-family: 'Great Vibes', cursive;
+      color: #dc2626;
+      font-size: 2.9rem;
+      font-weight: 400;
+      margin-bottom: 22px;
+      text-shadow: 0 2px 15px rgba(220, 38, 38, 0.3);
+    }
+
+    #memory-viewer {
+      background: linear-gradient(145deg, #111111, #050505);
+      border: 1px solid #dc2626;
+      border-radius: 16px;
+      padding: 34px 22px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.25s ease, box-shadow 0.25s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #memory-viewer:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 22px rgba(220, 38, 38, 0.45);
+    }
+
+    #memory-viewer.fade-out {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    #memory-date {
+      color: #ef4444;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    #memory-text {
+      color: #f3f4f6;
+      font-size: 1rem;
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .memory-meta {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #memory-counter {
+      background: rgba(220, 38, 38, 0.15);
+      color: #ef4444;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+    }
+
+    .memory-hint {
+      color: #9ca3af;
+      font-size: 0.78rem;
+      margin: 0;
+      letter-spacing: 0.4px;
+    }
+
+    .back-btn-crimson {
+      margin-top: 24px;
+      background: transparent;
+      color: #f5f5f5;
+      border: 1px solid #dc2626;
+      padding: 10px 26px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .back-btn-crimson:hover,
+    .back-btn-crimson:active {
+      background: #dc2626;
+      color: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <!-- 1. شاشة العداد -->
+  <div id="countdown-screen" class="screen active">
+    <div class="year">2027</div>
+    <div class="subtitle">NEW YEAR</div>
+    <div class="script-title">Countdown</div>
+
+    <div class="timer">
+      <div class="time-unit"><span id="days">00</span><small>DAYS</small></div>
+      <div class="colon">:</div>
+      <div class="time-unit"><span id="hours">00</span><small>HOURS</small></div>
+      <div class="colon">:</div>
+      <div class="time-unit"><span id="minutes">00</span><small>MINUTES</small></div>
+      <div class="colon">:</div>
+      <div class="time-unit"><span id="seconds">00</span><small>SECONDS</small></div>
+    </div>
+
+    <p class="footer-note">Come back on the night of December 31, at 12.</p>
+  </div>
+
+  <!-- 2. شاشة Happy New Year مع الكونفيتي -->
+  <div id="celebrate-screen" class="screen">
+    <div class="reveal-container">
+      <div class="reveal-line line-1">Happy</div>
+      <div class="reveal-line line-2">New</div>
+      <div class="reveal-line line-3">Year</div>
+    </div>
+  </div>
+
+  <!-- 3. شاشة الظرف النبيتي بختم شمعي بقلب -->
+  <div id="envelope-screen" class="screen">
+    <div class="for-you-top">For you</div>
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+      <div class="envelope">
+        <div class="envelope-bottom"></div>
+        <div class="envelope-flap"></div>
+        <div class="wax-seal">♥</div>
+      </div>
+    </div>
+    <div class="open-label" onclick="openEnvelope()">OPEN</div>
+  </div>
+
+  <!-- 4. شاشة المسدج بالفيونكة الحمراء والأغاني -->
+  <div id="content-screen" class="screen">
+    <div class="letter-card">
+      <!-- الفيونكة الحمراء -->
+      <svg class="red-bow" viewBox="0 0 120 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M52 54 L28 96 L44 89 L49 102 L60 60 Z" fill="#8f0f1a"/>
+        <path d="M68 54 L92 96 L76 89 L71 102 L60 60 Z" fill="#a81220"/>
+        <path d="M58 46 C38 14, 4 20, 12 46 C18 64, 44 60, 58 50 Z" fill="#c91829"/>
+        <path d="M52 46 C38 28, 18 32, 22 44 C26 52, 42 52, 52 48 Z" fill="#8f0f1a" opacity="0.45"/>
+        <path d="M62 46 C82 14, 116 20, 108 46 C102 64, 76 60, 62 50 Z" fill="#d91e30"/>
+        <path d="M68 46 C82 28, 102 32, 98 44 C94 52, 78 52, 68 48 Z" fill="#8f0f1a" opacity="0.45"/>
+        <rect x="50" y="38" width="20" height="22" rx="8" fill="#a81220"/>
+        <rect x="53" y="41" width="14" height="16" rx="6" fill="#e63946" opacity="0.35"/>
+      </svg>
+
+      <h2>Happy New Year 2027</h2>
+      <p class="message">
+       1/1/2027✋🏻
+هالوو ياسينوو سنه جديدههه عملنا حاجات كتير اوي في 2026 ذكريات كتير جدا حلوه وهتفضل في بالي الله اعلم هنعمل السنادي ولا لا بس نشوف بقى…كل سنه وانت حبيبي وكل سنه وانت اقرب حد لقلبي حتى لو احنا بعاد مش عارفه ابدأ اقولك ايه بس مكنش ينفع السنه الجديده تبدأ من غير ما اقولك قد ايه انت غالي عليا وقد ايه انا بحبك…..عارفه اننا دلوقتي بعاد شويه ومقللين كلام واننا واخدين الخطوه دي عشان عايزين نعمل الصح بس عايزاك تعرف ان البعد ده عمره ما كان معناه ان حبي ليك قل او انك بقيت شخص عادي بالنسبالي انا ممكن مبقاش بكلمك كل يوم وممكن مبقاش عارفه تفاصيل يومك زي الاول بس ده مش معناه انك مش في بالي او اني مبقتش مهتمه انت طول الوقت في بالي وبفكر فيك….انا بحبك ومستحيل الحب ده يتغير عشان بعدنا شويه ومهما حصل بينا مش هعرف اكرهك ولا انسى انك كنت اجمل حاجه في حياتي انت مش مجرد شخص حبيته وخلاص انت حد قلبي اتعلق بيه وحد ليا ذكريات كتير وحاجات حلوه اوي معاه متتنسيش….عايزاك تعرف انك كل حاجه حلوه في حياتي وان وجودك فرق معايا بطريقه يمكن مش هعرف اوصفهالك مهما اتكلمت ممكن مبقتش معاك على طول ومش هقدر اسألك كل يوم عن يومك او احكيلك كل حاجه بتحصل معايا بس صدقني بجد هيفضل جوايا كلام كتير نفسي احكيهولك وحاجات كتير اول ما تحصل هفتكر ان نفسي اكلمك في ساعتها واحكيهالك. وهفضل مليش غيرك انت جيت وانا لوحدي واما مشيت برضه بقيت لوحدي ومش بكلم حد بس انا عارفه ان ده الصح …… انا بتمنالك من كل قلبي كل حاجه حلوه يارب تحقق كل اللي نفسك فيه واشوفك دايما ناجح ومبسوط وافضل فخوره بيك على طول وفرحانه ب اي حاجه بتعملها💗وفي حاجه كمان عايزه اقولهالك انا نفسي اوي متنسانيش متنساش صوتي وكلامي وضحكتي وكل تفاصيلنا سوا وكل حاجه عملناها مع بعض اول مره شوفنا فيها بعض وكنا متورترين جدا واول مره مسكنا ايد بعض و يوم درس الفلسفه ويوم عيد ميلادي وعيد ميلادك واما بوست ايدي لينا حاجات كتير اوي مع بعض ي ياسين متتنسيش انا هفضل سلومتك حبيبتك💕
+      </p>
+
+      <!-- قسم الأغاني -->
+      <div class="songs-section">
+        <div class="songs-title">Our Songs</div>
+        <div class="songs-list">
+
+          <div class="song-card">
+            <div class="song-name">أنا من غيرك</div>
+            <div class="song-artist">بهاء سلطان</div>
+            <audio controls preload="auto">
+              <source src="song1.mp3" type="audio/mpeg">
+              المتصفح لا يدعم تشغيل الصوت.
+            </audio>
+          </div>
+
+          <div class="song-card">
+            <div class="song-name">ساموراي</div>
+            <div class="song-artist">امير عيد</div>
+            <audio controls preload="auto">
+              <source src="song2.mp3" type="audio/mpeg">
+              المتصفح لا يدعم تشغيل الصوت.
+            </audio>
+          </div>
+<div class="song-card">
+  <div class="song-name">من غير كلام</div>
+  <div class="song-artist">توليت</div>
+  <audio controls preload="auto">
+    <source src="song3.mp3" type="audio/mpeg">
+    المتصفح لا يدعم تشغيل الصوت.
+  </audio>
+</div>
+<div class="song-card">
+  <div class="song-name">يا اجمل عيون</div>
+  <div class="song-artist">عمرو دياب</div>
+  <audio controls preload="auto">
+    <source src="song4.mp3" type="audio/mpeg">
+    المتصفح لا يدعم تشغيل الصوت.
+  </audio>
+</div>
+        </div>
+      </div>
+
+      <!-- زرار الانتقال لصفحة الذكريات -->
+      <button class="nav-btn" onclick="showMemories()">Our Memories →</button>
+    </div>
+  </div>
+
+  <!-- 5. صفحة Our Memories التفاعلية -->
+  <div id="memories-screen" class="screen" dir="ltr">
+    <div class="memories-container">
+      <h2 class="memories-title">Our Memories</h2>
+
+      <div id="memory-viewer" onclick="nextMemory()">
+        <div id="memory-date"></div>
+        <p id="memory-text"></p>
+      </div>
+
+      <div class="memory-meta">
+        <span id="memory-counter">1 of 13</span>
+        <p class="memory-hint">Tap the card to view the next memory</p>
+      </div>
+
+      <button class="back-btn-crimson" onclick="backToLetter()">← Back</button>
+    </div>
+  </div>
+
+  <script>
+    // تحديد وقت الفتح: 1 يناير 2027 الساعة 12:00 منتصف الليل
+    const targetDate = new Date("January 1, 2027 00:00:00").getTime();
+
+    const timerInterval = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance <= 0) {
+        clearInterval(timerInterval);
+        document.getElementById("countdown-screen").classList.remove("active");
+        document.getElementById("celebrate-screen").classList.add("active");
+        startConfetti();
+
+        setTimeout(() => {
+          document.getElementById("celebrate-screen").classList.remove("active");
+          document.getElementById("envelope-screen").classList.add("active");
+        }, 5000);
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("days").innerText = String(days).padStart(2, '0');
+      document.getElementById("hours").innerText = String(hours).padStart(2, '0');
+      document.getElementById("minutes").innerText = String(minutes).padStart(2, '0');
+      document.getElementById("seconds").innerText = String(seconds).padStart(2, '0');
+    }, 1000);
+
+    function openEnvelope() {
+      const env = document.getElementById("envelope");
+      env.classList.add("open");
+      setTimeout(() => {
+        document.getElementById("envelope-screen").classList.remove("active");
+        document.getElementById("content-screen").classList.add("active");
+      }, 750);
+    }
+
+    function showMemories() {
+      document.getElementById("content-screen").classList.remove("active");
+      document.getElementById("memories-screen").classList.add("active");
+    }
+
+    function backToLetter() {
+      document.getElementById("memories-screen").classList.remove("active");
+      document.getElementById("content-screen").classList.add("active");
+    }
+
+    // --- الـ 13 ذكرى (غيّري الكلام اللي بين علامات التنصيص بتفاصيل كل ذكرى) ---
+    const memories = [
+      { date: "15 / 01 / 2025", text: "اول يوم اتكلمنا فيه ومكنتش اتوقع ان هيحصل كل ده وانك هتبقى اهم حد في حياتيي🫶🏻🫶🏻"},
+      { date: "17 / 02 / 2025", text: "يوم م اديتك الحظاظه وانت اديتني الانسيال بحبه جدااا وكنت مبسوطه اوي اليوم ده مش هنساه❤️" },
+      { date: "25 / 02 / 2025", text: "يوم م قولتلي بحبك اول مره هو يوم مضحك شويه بس حلو يعنيي ذكرى حلوه😭" },
+      { date: "01 / 11 / 2025", text: "ده احلى يوم بقى يوم م كلمتني ورجعنا نتكلم تانيي احلى حاجه حصلت في حياتي بجد معرفش لو مكناش رجعنا كنت هبقى عايشه ازاي❣️" },
+      { date: "15 / 01 / 2026", text: "اولل يومم شوفنا بعض فيه كان عدى سنه واحنا مع بعض مش هنسى بجد انك جيت وكنت عايز تشوفني وانا كمان كنت عايزه اشوفك وكنت متوتره جداا وكان باين عليك انت كمان ي طماطممم انت يجميلل كان شكلك حلو اوي يوميها وروحت مبسوطه جدااا💗" },
+      { date: "02 / 02 / 2026", text: "يوم النتيجه بقى اععععع كنت متوتره جدااا وكنت مبسوطه اوي اني شوفتك والله ويوم م قرصتكك مش هنسى طبعا واحنا ماشيين في الشارع وانا قعدت اقرص فيك و وانا طالعه على السلم قرصتك وجريت كنت خايفه منك حسيت هتدايق بس طلعت طيوب وجميل جداااااااا💕💕💕💕💕" },
+      { date: "07 / 05 / 2026", text: "اليوم ده اللي قعدت اعيط عشان انزل اشوفك واديك الهديه وانت كمان طلعت جايبلي احلى هديه بحبها جداا ومكنتش متوقعاها وعجبت كل العيله طبعا انت عارف كل م اشوفها افتكرك انا كنت مبسوطه اوي وكنت واحشني جداااا وكنت اععع عينك كانت حلوه اوي في الشمس يوميها💞" },
+      { date: "12 / 05 / 2026", text: "يوم عيددد ميلادييي بقىى حبيتكك اوي اوي اوي اوييييي يوميها كان باين عليك انك بتحاول تفرحني وانك مبسوط جدااا وانا كنت حباك جدا يوميها وقاعده ابصلك نعمه السوسه خدت بالها بقى وقالتلك بس المهم اني مش هنسى بجد كان يوم جميللل جداااااا كان حر وقرف يعني بس كنت حباك اويي وجبتلي احلى ورددد❣️❣️❣️" },
+      { date: "16 / 05 / 2026", text: "يوم درس الفلسفه بقىى😭😭استهبلنا كتير جدااا يوميها في شاورما جايز و اما اديتنيي المصاصهههه وقعدت تمسك ايدي وانت بتديهالي مش هنسى اليوم ده بجد مستحيللل انساه بحبك جدا❤️" },
+      { date: "22 / 07 / 2026", text: "يوم م عملنالك عيد ميلادك وشوفتك الصبح عينك كان جميله وكنت اول مره اشوفك بدقن بس طلعت عسول جدا والله طلع اي حاجه جميله عليك واما قعدت طول القاعده حاطه رجلي على رجلك واما ركبنا المكروباس احلىىى وقتتت بجدد انا كل اوقاتي معاك حلوه مش هنسى البيضه والقشرها واللي سلقها والكلام ده نسيته ابقى فكرنيي بقى هااا🫶🏻🫶🏻🫶🏻🫶🏻" },
+      { date: "22 / 09 / 2026", text: "يوم م اتقابلنا في التعاون كنت مش مصدقه انييي هنزل اشوفك والله وشقلبتك طبعا مش هنسىى و كنا اول مره نمسك ايد بعض كتيرر واحنا طبعا بنلعب سودوكو واما بوست ايديي كنت فرحانه اويي💕💕" },
+      { date: "12 / 10 / 2026", text: "يوم عيد ميلاد سلمى طبعا لو مكنتش اتحايلت عليك تيجي بدري كنت هتسيبني بس الحمدلله اني خليتك تيجي بدري كان وقت جميل اوي واحنا لوحدنا وكنت مرتاحه جدا واحنا ماسكين ايد بعض وحشتني اوي مسكه ايدك بس الفصلان بقى يوسف ويوسف جم ملحقناش بس كنت حباك جدا يوميها وكنت توحفهه بالاسود طبعاا🤍🤍🤍" },
+      { date: "12 / 12 / 2026", text: "مكنتش عارفه اكتبه ولا لا بس اتبسطت يوميها اوي عشان جيت تحت البيت وشوفتك وكان شكلك تحفههههه جدااااااا وكنت واحشني اوي ف اتبسطت جدا❣️❣️❣️❣️❣️❣️" }
+    ];
+
+    let currentMemoryIndex = 0;
+
+    function renderMemory(index) {
+      const dateEl = document.getElementById("memory-date");
+      const textEl = document.getElementById("memory-text");
+      const counterEl = document.getElementById("memory-counter");
+
+      if (dateEl && textEl && counterEl) {
+        dateEl.innerText = memories[index].date;
+        textEl.innerText = memories[index].text;
+        counterEl.innerText = `${index + 1} of ${memories.length}`;
+      }
+    }
+
+    function nextMemory() {
+      const viewer = document.getElementById("memory-viewer");
+      if (!viewer) return;
+
+      viewer.classList.add("fade-out");
+      setTimeout(() => {
+        currentMemoryIndex = (currentMemoryIndex + 1) % memories.length;
+        renderMemory(currentMemoryIndex);
+        viewer.classList.remove("fade-out");
+      }, 200);
+    }
+
+    renderMemory(0);
+
+    // --- النقط المضيئة في الخلفية ---
+    const pCanvas = document.getElementById('particles');
+    const pCtx = pCanvas.getContext('2d');
+    pCanvas.width = window.innerWidth;
+    pCanvas.height = window.innerHeight;
+
+    const particles = [];
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: Math.random() * 2.2 + 0.5,
+        dx: (Math.random() - 0.5) * 0.3,
+        dy: (Math.random() - 0.5) * 0.3,
+        alpha: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    function animateParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      particles.forEach(p => {
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle = `rgba(255, 248, 240, ${p.alpha})`;
+        pCtx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0 || p.x > pCanvas.width) p.dx *= -1;
+        if (p.y < 0 || p.y > pCanvas.height) p.dy *= -1;
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // --- الكونفيتي الذهبي والأبيض ---
+    const cCanvas = document.getElementById('confetti');
+    const cCtx = cCanvas.getContext('2d');
+    cCanvas.width = window.innerWidth;
+    cCanvas.height = window.innerHeight;
+
+    let confettiPieces = [];
+    let confettiActive = false;
+    const confettiColors = ['#ffffff', '#f5ebe0', '#e6c280', '#d4af37', '#f7e7ce'];
+
+    function startConfetti() {
+      confettiActive = true;
+      for (let i = 0; i < 75; i++) {
+        confettiPieces.push({
+          x: Math.random() * cCanvas.width,
+          y: Math.random() * -cCanvas.height,
+          w: Math.random() * 7 + 4,
+          h: Math.random() * 4 + 3,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          speedY: Math.random() * 2.2 + 1.2,
+          speedX: (Math.random() - 0.5) * 1.2,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 5
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      if (!confettiActive) return;
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      confettiPieces.forEach(c => {
+        cCtx.save();
+        cCtx.translate(c.x, c.y);
+        cCtx.rotate((c.angle * Math.PI) / 180);
+        cCtx.fillStyle = c.color;
+        cCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        cCtx.restore();
+
+        c.y += c.speedY;
+        c.x += c.speedX;
+        c.angle += c.spin;
+
+        if (c.y > cCanvas.height) {
+          c.y = -15;
+          c.x = Math.random() * cCanvas.width;
+        }
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    window.addEventListener('resize', () => {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
